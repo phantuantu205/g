@@ -140,12 +140,17 @@ main{padding:0 32px 24px}
 
 /* Modal & Toast */
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.mb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(620px,100%);max-height:90vh;overflow:auto}
 .mb h3{font-size:20px;margin:0 0 12px;color:#fff}
 .mb label{display:block;font-weight:600;font-size:12px;color:var(--mut);margin:12px 0 6px}
 .mb input,.mb select{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;outline:0;color:#fff}
 .mb .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
-.guide-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:12px;color:var(--mut);line-height:1.5}
+.guide-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:12px;color:var(--mut);line-height:1.55}
+.code-wrap{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#060911;overflow:hidden}
+.code-hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#162033;border-bottom:1px solid var(--line);font-size:11px;font-weight:600;color:var(--gt)}
+.code-btn{background:var(--g);color:#fff;padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600}
+.code-btn:hover{background:#1d4ed8}
+.code-area{width:100%;height:145px;background:transparent;border:0;padding:10px 12px;color:#cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11.5px;line-height:1.45;resize:vertical;outline:0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 22px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:30;max-width:90vw;text-align:center}
 
 @media(max-width:1024px){.pos{grid-template-columns:1fr 1fr}.pos>:last-child{grid-column:1/-1}.stats{grid-template-columns:repeat(2,1fr)}}
@@ -346,6 +351,59 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3600)};
 const todayStr=()=>new Date().toISOString().slice(0,10);
 const fmtDate=d=>d?d.split('-').reverse().join('/'):'';
+
+/* ===== MÃ CẦU NỐI GOOGLE APPS SCRIPT ===== */
+const APPS_SCRIPT_CODE = `function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. Ghi tab ChiTieu
+    var sheetChiTieu = ss.getSheetByName('ChiTieu') || ss.insertSheet('ChiTieu');
+    sheetChiTieu.clear();
+    if (payload.chiTieu && payload.chiTieu.length > 0) {
+      sheetChiTieu.getRange(1, 1, payload.chiTieu.length, payload.chiTieu[0].length).setValues(payload.chiTieu);
+    }
+
+    // 2. Ghi tab TongHop
+    var sheetTongHop = ss.getSheetByName('TongHop') || ss.insertSheet('TongHop');
+    sheetTongHop.clear();
+    if (payload.tongHop && payload.tongHop.length > 0) {
+      sheetTongHop.getRange(1, 1, payload.tongHop.length, payload.tongHop[0].length).setValues(payload.tongHop);
+    }
+
+    // 3. Ghi tab DuLieu (sao lưu JSON để khôi phục)
+    var sheetDuLieu = ss.getSheetByName('DuLieu') || ss.insertSheet('DuLieu');
+    sheetDuLieu.clear();
+    sheetDuLieu.getRange(1, 1, 2, 1).setValues([['JSON'], [payload.rawJson]]);
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', title: ss.getName() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetDuLieu = ss.getSheetByName('DuLieu');
+    var jsonStr = '';
+    if (sheetDuLieu && sheetDuLieu.getLastRow() >= 2) {
+      jsonStr = sheetDuLieu.getRange(2, 1).getValue();
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', title: ss.getName(), rawJson: jsonStr }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
 
 /* ===== 4 NHÓM CHI TIÊU CỐ ĐỊNH ===== */
 const CATS=[
@@ -728,10 +786,18 @@ function openSheetModal(){
     <label for="gsurl">URL Web App (script.google.com/macros/s/.../exec)</label>
     <input id="gsurl" placeholder="https://script.google.com/macros/s/.../exec">
     <div class="guide-box">
-      <b>Cách lấy link nhanh (1 phút):</b><br>
-      1. Mở file Google Sheet &rarr; chọn <b>Tiện ích mở rộng</b> &rarr; <b>Apps Script</b>.<br>
-      2. Dán đoạn mã cầu nối và bấm <b>Triển khai (Deploy)</b> &rarr; <b>Tùy chọn triển khai mới</b> &rarr; chọn loại <b>Ứng dụng web (Web app)</b>.<br>
-      3. Đặt quyền truy cập là <b>Bất kỳ ai (Anyone)</b>, bấm Triển khai và copy link dán vào ô trên.
+      <b>Hướng dẫn tạo link kết nối (chỉ làm 1 lần):</b><br>
+      1. Mở file Google Sheet của bạn &rarr; chọn <b>Tiện ích mở rộng (Extensions)</b> &rarr; <b>Apps Script</b>.<br>
+      2. Xóa code mặc định trong file <code>Mã.gs</code>, sao chép đoạn mã cầu nối bên dưới dán vào và bấm lưu.<br>
+      3. Bấm <b>Triển khai (Deploy)</b> &rarr; <b>Tùy chọn triển khai mới</b> &rarr; chọn loại <b>Ứng dụng web (Web app)</b>.<br>
+      4. Chọn quyền truy cập là <b>Bất kỳ ai (Anyone)</b> &rarr; bấm <b>Triển khai</b>, cấp quyền và copy link dán vào ô phía trên.
+      <div class="code-wrap">
+        <div class="code-hd">
+          <span>MÃ CẦU NỐI GOOGLE APPS SCRIPT (MÃ.GS)</span>
+          <button type="button" class="code-btn" id="gscopy">Sao chép mã</button>
+        </div>
+        <textarea class="code-area" id="gscode" readonly>${esc(APPS_SCRIPT_CODE)}</textarea>
+      </div>
     </div>
     <div class="acts">
       <button class="btn" id="mc">Đóng</button>
@@ -744,6 +810,19 @@ $('#gsbtn').onclick=openSheetModal;
 MB.onclick=async e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.id==='mc') closeM();
+  else if(b.id==='gscopy'){
+    const ta=$('#gscode');
+    ta.select();
+    try{
+      await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+      b.textContent='Đã sao chép ✓';
+      toast('Đã sao chép đoạn mã cầu nối vào bộ nhớ tạm');
+      setTimeout(()=>{ if(b) b.textContent='Sao chép mã'; }, 2500);
+    }catch(err){
+      document.execCommand('copy');
+      toast('Đã sao chép đoạn mã cầu nối');
+    }
+  }
   else if(b.id==='gslink') connectSheetUrl($('#gsurl').value);
   else if(b.id==='gsunlink'){ SHEET=null; persistSheet(); closeM(); drawGs(); toast('Đã ngắt liên kết Google Sheet'); }
   else if(b.id==='gsresync'){ closeM(); await pushToSheet(true); }
