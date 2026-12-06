@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sổ Chi Tiêu Cá Nhân · Quản lý tài chính thông minh</title>
+<title>Sổ Chi Tiêu Cá Nhân · Lê Chung Hiếu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@ header.nav{background:var(--card);border-bottom:1px solid var(--line);display:fl
 .tabs{display:flex;gap:10px;margin:0 auto}
 .tabs button{height:42px;padding:0 22px;border-radius:10px;font-weight:600;font-size:14px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
 .tabs button.on{background:var(--g);color:#fff;border-color:var(--g);box-shadow:0 4px 12px rgba(37,99,235,.3)}
-.who{text-align:right}.who b{display:block;font-size:13px;color:var(--ink)}.who span{font-size:12px;color:var(--mut)}
+.who{text-align:right}.who b{display:block;font-size:14px;color:var(--ink)}.who span{font-size:12px;color:var(--mut)}
 .out{height:38px;padding:0 16px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:13px;color:var(--gt);background:var(--soft)}
 .out:hover{border-color:var(--g);background:var(--lime)}
 
@@ -75,8 +75,6 @@ main{padding:0 32px 24px}
 .c3{background:var(--purple);color:var(--purpleT)}   /* Lý do khác */
 
 .lab{font-size:11px;font-weight:600;color:var(--mut);margin:16px 0 8px;letter-spacing:.5px;text-transform:uppercase}
-.fav{display:flex;justify-content:space-between;align-items:center;width:100%;height:42px;border-radius:10px;background:var(--soft);border:1px solid var(--line);padding:0 14px;font-weight:500;font-size:13px;margin-bottom:8px;color:var(--ink)}
-.fav:hover{border-color:var(--g);color:var(--gt)}
 
 /* Form nhập khoản chi */
 .fg{margin-bottom:14px}
@@ -88,7 +86,7 @@ main{padding:0 32px 24px}
 .chip:hover{border-color:var(--gt);color:#fff}
 .chip.on{background:var(--g);color:#fff;border-color:var(--g)}
 
-/* Danh sách giỏ chi tiêu trong ngày / phiên */
+/* Danh sách giỏ chi tiêu */
 .hd{display:flex;justify-content:space-between;align-items:center}
 .badge{display:inline-block;background:var(--lime);color:var(--limeT);border-radius:8px;padding:6px 14px;font-weight:600;font-size:12px}
 .item{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
@@ -141,12 +139,13 @@ main{padding:0 32px 24px}
 .prog-fill{height:100%;border-radius:99px;transition:width .3s ease}
 
 /* Modal & Toast */
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.mb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(540px,100%);max-height:90vh;overflow:auto}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}
 .mb h3{font-size:20px;margin:0 0 12px;color:#fff}
 .mb label{display:block;font-weight:600;font-size:12px;color:var(--mut);margin:12px 0 6px}
 .mb input,.mb select{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;outline:0;color:#fff}
-.mb .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.mb .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.guide-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:12px;color:var(--mut);line-height:1.5}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 22px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:30;max-width:90vw;text-align:center}
 
 @media(max-width:1024px){.pos{grid-template-columns:1fr 1fr}.pos>:last-child{grid-column:1/-1}.stats{grid-template-columns:repeat(2,1fr)}}
@@ -159,7 +158,7 @@ main{padding:0 32px 24px}
   <header class="nav">
     <div class="lg">
       <span>💳 Sổ Chi Tiêu Cá Nhân</span>
-      <small>THEO DÕI DÒNG TIỀN · ĐỒNG BỘ GOOGLE SHEET</small>
+      <small>LÊ CHUNG HIẾU · ĐỒNG BỘ GOOGLE SHEET</small>
     </div>
     <nav class="tabs" id="tabs">
       <button data-v="add" class="on">Ghi chép chi tiêu</button>
@@ -167,7 +166,7 @@ main{padding:0 32px 24px}
       <button data-v="bud">Hạn mức ngân sách</button>
     </nav>
     <div class="who">
-      <b>Chế độ Cá nhân (Không cần đăng nhập)</b>
+      <b>Lê Chung Hiếu</b>
       <span id="clock"></span>
     </div>
     <span id="gs" class="muted" style="font-size:12px"></span>
@@ -275,7 +274,7 @@ main{padding:0 32px 24px}
     <div class="title">
       <div>
         <h1>Tổng quan &amp; Lịch sử giao dịch</h1>
-        <p>Thống kê chi tiết theo từng nhóm mục đích chi tiêu</p>
+        <p>Thống kê chi tiết theo từng nhóm mục đích chi tiêu của Lê Chung Hiếu</p>
       </div>
       <div class="sp"></div>
       <button class="outline" id="btn-export-csv">Tải file CSV dự phòng</button>
@@ -344,7 +343,7 @@ main{padding:0 32px 24px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3600)};
 const todayStr=()=>new Date().toISOString().slice(0,10);
 const fmtDate=d=>d?d.split('-').reverse().join('/'):'';
 
@@ -356,8 +355,8 @@ const CATS=[
   {id:3, code:'04', name:'Lý do khác', tag:'Phát sinh', presets:['Hiếu hỉ / Quà tặng','Giải trí / Xem phim','Mua sắm cá nhân','Chi phí phát sinh']}
 ];
 
-/* ===== TRẠNG THÁI LƯU TRỮ LOCAL + GOOGLE SHEET ===== */
-let ENTRIES=[]; // {id, date, cat, name, amt, method, note}
+/* ===== TRẠNG THÁI LƯU TRỮ LOCAL ===== */
+let ENTRIES=[];
 let BUDGETS={0:5000000, 1:3000000, 2:3000000, 3:1500000};
 let DRAFTS=[];
 let curCat=0, curMethod='Chuyển khoản', histFilter='all';
@@ -488,7 +487,7 @@ $('#btn-commit').onclick=()=>{
   ENTRIES.unshift(...toSave);
   DRAFTS=[];
   saveLocal(); drawDrafts();
-  touch('ChiTieu','TongHop');
+  triggerSync();
   toast(`Đã lưu ${toSave.length} khoản (${money(toSave.reduce((s,x)=>s+x.amt,0))})`);
 };
 
@@ -537,7 +536,7 @@ $('#hist-search').oninput=drawHist;
 $('#hist-rows').onclick=e=>{
   const b=e.target.closest('[data-del-tx]'); if(!b) return;
   ENTRIES=ENTRIES.filter(x=>x.id!==b.dataset.delTx);
-  saveLocal(); drawHist(); touch('ChiTieu','TongHop');
+  saveLocal(); drawHist(); triggerSync();
   toast('Đã xóa giao dịch');
 };
 
@@ -551,7 +550,7 @@ $('#btn-export-csv').onclick=()=>{
   const blob=new Blob([bom+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='So_Chi_Tieu_Ca_Nhan_'+todayStr()+'.csv';
+  a.download='So_Chi_Tieu_Le_Chung_Hieu_'+todayStr()+'.csv';
   a.click();
   toast('Đã tải xuống file CSV');
 };
@@ -592,138 +591,121 @@ $('#btn-save-bud').onclick=()=>{
     const v=Number($('#b-inp-'+c.id).value);
     if(v>=0) BUDGETS[c.id]=v;
   });
-  saveLocal(); drawBud(); touch('TongHop','DuLieu');
+  saveLocal(); drawBud(); triggerSync();
   toast('Đã lưu cấu hình hạn mức ngân sách');
 };
 
-/* ===== KẾT NỐI GOOGLE SHEET (TƯƠNG TỰ FILE MẪU) ===== */
-const TABS=['ChiTieu','TongHop','DuLieu'];
-let SHEET=null, DIRTY=new Set(), FT=null, FLYING=null, MCPNS=null;
+/* ===== KẾT NỐI GOOGLE SHEET QUA APPS SCRIPT WEB APP ===== */
+let SHEET=null, SYNC_TIMER=null;
 
 try{
-  const o=JSON.parse(localStorage.getItem('pf_sheet')||'null');
-  if(o&&o.id) SHEET={id:o.id,title:o.title||'Google Sheet',ready:false};
+  const o=JSON.parse(localStorage.getItem('pf_sheet_v2')||'null');
+  if(o && o.url) SHEET=o;
 }catch(e){}
 
 const persistSheet=()=>{
-  try{ SHEET?localStorage.setItem('pf_sheet',JSON.stringify({id:SHEET.id,title:SHEET.title})):localStorage.removeItem('pf_sheet'); }catch(e){}
+  try{
+    SHEET ? localStorage.setItem('pf_sheet_v2',JSON.stringify(SHEET)) : localStorage.removeItem('pf_sheet_v2');
+  }catch(e){}
 };
+
 const gsStatus=m=>{$('#gs').textContent=m};
 function drawGs(){
   $('#gsbtn').textContent=SHEET?'Google Sheet ✓':'Liên kết Google Sheet';
-  if(!SHEET) gsStatus('');
-  else if(!SHEET.ready) gsStatus('Sheet: chưa đồng bộ');
+  gsStatus(SHEET ? ('Đã nối: '+(SHEET.title||'Google Sheet')) : '');
 }
 
-async function gs(tool,input){
-  if(!MCPNS&&window.claude&&claude.use) MCPNS=await claude.use('mcp');
-  if(!MCPNS) throw{code:'unavailable',message:'Trình duyệt hiện tại chưa mở trong môi trường hỗ trợ kết nối trực tiếp Google Sheets MCP. Dữ liệu vẫn được lưu an toàn trên máy hoặc bạn có thể xuất CSV.'};
-  return MCPNS.callTool('Google Sheets',tool,input,{cache:false});
+function buildSyncPayload(){
+  const headChiTieu=['Mã GD','Ngày','Nhóm phân loại','Nội dung','Số tiền (VNĐ)','Nguồn tiền','Ghi chú'];
+  const rowsChiTieu=ENTRIES.map(x=>[x.id, fmtDate(x.date), CATS[x.cat].name, x.name, x.amt, x.method, x.note||'']);
+
+  const sums=[0,0,0,0]; ENTRIES.forEach(x=>sums[x.cat]+=x.amt);
+  const headTongHop=['Nhóm phân loại','Đã thực hiện (VNĐ)','Hạn mức mục tiêu (VNĐ)','Chênh lệch (VNĐ)'];
+  const rowsTongHop=CATS.map(c=>[c.name, sums[c.id], BUDGETS[c.id], BUDGETS[c.id]-sums[c.id]]);
+
+  return {
+    chiTieu: [headChiTieu, ...rowsChiTieu],
+    tongHop: [headTongHop, ...rowsTongHop],
+    rawJson: JSON.stringify({v:1, ENTRIES, BUDGETS})
+  };
 }
 
-function gsErr(e){
-  const c=e&&e.code;
-  if(c==='needs_reauth'||c==='server_not_connected') return 'Chưa kết nối Google Sheets trong Cài đặt.';
-  if(c==='not_in_manifest'||c==='approval_required') return 'Bạn chưa cấp quyền truy cập Google Sheets.';
-  return ((e&&e.message)||'Lỗi kết nối Google Sheets');
+function triggerSync(){
+  if(!SHEET || !SHEET.url) return;
+  gsStatus('Sheet: đang chờ lưu...');
+  clearTimeout(SYNC_TIMER);
+  SYNC_TIMER=setTimeout(pushToSheet, 800);
 }
 
-const sf=x=>{x=String(x);return /^[=+\-@]/.test(x)?"'"+x:x};
-const HEAD={
-  ChiTieu:['Mã GD','Ngày','Nhóm phân loại','Nội dung','Số tiền (VNĐ)','Nguồn tiền','Ghi chú'],
-  TongHop:['Nhóm phân loại','Đã thực hiện (VNĐ)','Hạn mức mục tiêu (VNĐ)','Chênh lệch (VNĐ)']
-};
-const ROWS={
-  ChiTieu:()=>ENTRIES.map(x=>[x.id, fmtDate(x.date), CATS[x.cat].name, sf(x.name), x.amt, x.method, sf(x.note||'')]),
-  TongHop:()=>{
-    const sums=[0,0,0,0]; ENTRIES.forEach(x=>sums[x.cat]+=x.amt);
-    return CATS.map(c=>[c.name, sums[c.id], BUDGETS[c.id], BUDGETS[c.id]-sums[c.id]]);
-  }
-};
-
-function blobRows(){
-  const j=JSON.stringify({v:1, ENTRIES, BUDGETS});
-  const r=[['JSON']];
-  for(let i=0;i<j.length;i+=45000) r.push([j.slice(i,i+45000)]);
-  return r;
-}
-
-async function writeTab(t){
-  const rows=t==='DuLieu'?blobRows():[HEAD[t],...ROWS[t]()];
-  try{ await gs('batch_clear_values',{spreadsheetId:SHEET.id,ranges:[t+'!A:Z']}); }
-  catch(e){ await gs('update_spreadsheet',{spreadsheetId:SHEET.id,requests:[{addSheet:{properties:{title:t}}}]}); }
-  await gs('update_values',{spreadsheetId:SHEET.id,range:t+'!A1',values:rows});
-}
-
-function touch(...t){
-  if(!SHEET) return;
-  if(!SHEET.ready){ gsStatus('Sheet: chưa đồng bộ'); return; }
-  t.forEach(x=>DIRTY.add(x)); DIRTY.add('DuLieu');
-  clearTimeout(FT); FT=setTimeout(flush,1000);
-  gsStatus('Sheet: chờ lưu…');
-}
-
-function flush(){
-  if(FLYING) return FLYING;
-  FLYING=(async()=>{
-    try{
-      while(DIRTY.size&&SHEET){
-        const tabs=[...DIRTY]; DIRTY.clear();
-        gsStatus('Sheet: đang lưu…');
-        try{ for(const t of tabs) await writeTab(t); }
-        catch(e){ tabs.forEach(t=>DIRTY.add(t)); gsStatus('Sheet: lỗi lưu'); toast(gsErr(e)); return; }
+async function pushToSheet(showToast=false){
+  if(!SHEET || !SHEET.url) return;
+  gsStatus('Sheet: đang đồng bộ...');
+  try{
+    const res=await fetch(SHEET.url, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(buildSyncPayload())
+    });
+    const data=await res.json();
+    if(data.status==='ok'){
+      if(data.title && data.title!==SHEET.title){
+        SHEET.title=data.title;
+        persistSheet();
       }
-      if(SHEET) gsStatus('Sheet: đã lưu '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
-    }finally{ FLYING=null; }
-  })();
-  return FLYING;
-}
-
-async function syncAllNow(){
-  TABS.forEach(t=>DIRTY.add(t));
-  await flush();
-  if(!DIRTY.size) toast('Đã đồng bộ toàn bộ dữ liệu lên Google Sheet');
-}
-
-const vals=p=>{if(p&&Array.isArray(p.values))return p.values;if(Array.isArray(p))return p;if(typeof p==='string'){try{return vals(JSON.parse(p))}catch(e){return null}}return null};
-
-async function restoreFromSheet(){
-  gsStatus('Sheet: đang đọc…');
-  try{
-    const r=await gs('get_values',{spreadsheetId:SHEET.id,range:'DuLieu!A1:A400'}), rows=vals(r.payload);
-    if(!rows||rows.length<2) throw{code:'bad',message:'Không tìm thấy dữ liệu sao lưu trong tab DuLieu'};
-    const obj=JSON.parse(rows.slice(1).map(x=>x[0]||'').join(''));
-    if(Array.isArray(obj.ENTRIES)) ENTRIES=obj.ENTRIES;
-    if(obj.BUDGETS) BUDGETS=obj.BUDGETS;
-    saveLocal(); SHEET.ready=true; persistSheet();
-    drawHist(); drawBud();
-    toast('Đã khôi phục dữ liệu từ Google Sheet');
-    await syncAllNow();
-  }catch(e){ gsStatus('Sheet: lỗi đọc'); toast(gsErr(e)); }
-}
-
-async function linkSheet(raw){
-  raw=String(raw||'').trim();
-  const m=raw.match(/\/d\/([a-zA-Z0-9_-]+)/), id=m?m[1]:/^[a-zA-Z0-9_-]{20,}$/.test(raw)?raw:null;
-  if(!id) return toast('Link hoặc ID Google Sheet không hợp lệ');
-  toast('Đang kết nối Google Sheet…');
-  try{
-    const info=await gs('get_spreadsheet',{spreadsheetId:id,fields:['properties.title','sheets.properties.title']}), p=(info&&info.payload)||{};
-    const title=(p.properties&&p.properties.title)||'Sổ Chi Tiêu Google Sheet';
-    const tabs=((p.sheets)||[]).map(x=>x.properties&&x.properties.title).filter(Boolean);
-    const need=TABS.filter(t=>!tabs.includes(t));
-    if(need.length){
-      try{ await gs('update_spreadsheet',{spreadsheetId:id,requests:need.map(t=>({addSheet:{properties:{title:t}}}))}); }
-      catch(e){ for(const t of need){ try{ await gs('update_spreadsheet',{spreadsheetId:id,requests:[{addSheet:{properties:{title:t}}}]}); }catch(_){} } }
+      const t=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+      gsStatus('Sheet: đã lưu '+t);
+      if(showToast) toast('Đã đồng bộ thành công lên "'+(SHEET.title||'Google Sheet')+'"');
+    }else{
+      throw new Error(data.message||'Lỗi từ Google Apps Script');
     }
-    let has=false;
-    if(tabs.includes('DuLieu')){
-      try{ const r=await gs('get_values',{spreadsheetId:id,range:'DuLieu!A1:A3'}); has=(vals(r.payload)||[]).length>1; }catch(_){}
+  }catch(err){
+    gsStatus('Sheet: lỗi đồng bộ');
+    if(showToast) toast('Không thể ghi vào Sheet: '+err.message);
+  }
+}
+
+async function pullFromSheet(){
+  if(!SHEET || !SHEET.url) return;
+  gsStatus('Sheet: đang tải dữ liệu...');
+  try{
+    const res=await fetch(SHEET.url);
+    const data=await res.json();
+    if(data.status==='ok'){
+      if(data.title){ SHEET.title=data.title; persistSheet(); }
+      if(data.rawJson){
+        const obj=JSON.parse(data.rawJson);
+        if(Array.isArray(obj.ENTRIES)) ENTRIES=obj.ENTRIES;
+        if(obj.BUDGETS) BUDGETS=obj.BUDGETS;
+        saveLocal(); drawHist(); drawBud();
+        drawGs();
+        toast('Đã khôi phục dữ liệu từ "'+(SHEET.title||'Google Sheet')+'"');
+      }else{
+        toast('File Sheet này chưa có dữ liệu cũ, sẽ dùng dữ liệu trên máy');
+        await pushToSheet(true);
+      }
+    }else{
+      throw new Error(data.message||'Lỗi đọc dữ liệu');
     }
-    SHEET={id,title,ready:false}; persistSheet(); drawGs();
-    if(has){ openSheetModal(); toast('File Sheet này đã có dữ liệu · hãy chọn khôi phục hoặc ghi đè'); return; }
-    SHEET.ready=true; closeM(); drawGs(); await syncAllNow();
-  }catch(e){ toast(gsErr(e)); }
+  }catch(err){
+    gsStatus('Sheet: lỗi đọc');
+    toast('Lỗi khi đọc từ Sheet: '+err.message);
+  }
+}
+
+async function connectSheetUrl(rawUrl){
+  const url=String(rawUrl||'').trim();
+  if(!url) return toast('Vui lòng dán đường link');
+  if(url.includes('docs.google.com/spreadsheets')){
+    return toast('Bạn đang dán link file Sheet thường. Hãy dán link Web App (script.google.com/macros/s/...) theo hướng dẫn bên dưới.');
+  }
+  if(!url.startsWith('https://script.google.com/macros/s/')){
+    return toast('Link không đúng định dạng Web App của Google Apps Script');
+  }
+  SHEET={url, title:'Google Sheet'};
+  persistSheet();
+  closeM();
+  drawGs();
+  await pushToSheet(true);
 }
 
 const M=$('#modal'), MB=$('#mbody');
@@ -733,18 +715,28 @@ M.onclick=e=>{if(e.target===M)closeM()};
 
 function openSheetModal(){
   const s=SHEET;
-  openM('<h3>Đồng bộ Google Sheet cá nhân</h3>'+(s?`
-    <p>Đang liên kết: <b style="color:var(--gt)">${esc(s.title)}</b> · <a href="https://docs.google.com/spreadsheets/d/${esc(s.id)}" target="_blank" rel="noopener" style="color:var(--gt)">Mở file</a></p>
-    <p class="muted" style="margin-top:8px">${s.ready?'Mọi thao tác thêm hoặc xóa khoản chi đều tự động lưu lên 3 tab: ChiTieu, TongHop, DuLieu.':'Trang vừa tải lại nên chưa đồng bộ. Chọn khôi phục từ Sheet hoặc ghi đè dữ liệu hiện tại.'}</p>
-    `+(s.ready?`
-      <div class="acts"><button class="btn" id="gsunlink">Ngắt liên kết</button><button class="btn d" id="gsresync">Đồng bộ lại ngay</button></div>
-    `:`
-      <div class="acts"><button class="btn g" id="gsrest">Khôi phục từ Sheet</button><button class="btn d" id="gsover">Ghi đè bằng dữ liệu trên máy</button></div>
-    `):`
-    <p class="muted">Dán đường link file Google Sheet của bạn. Hệ thống sẽ tự động tạo các tab <b>ChiTieu</b>, <b>TongHop</b> và <b>DuLieu</b>.</p>
-    <label for="gsurl">Link hoặc ID file Google Sheet</label>
-    <input id="gsurl" placeholder="https://docs.google.com/spreadsheets/d/...">
-    <div class="acts"><button class="btn" id="mc">Đóng</button><button class="btn d" id="gslink">Kết nối ngay</button></div>
+  openM('<h3>Liên kết Google Sheet · Lê Chung Hiếu</h3>'+(s?`
+    <p>Trạng thái: <b style="color:var(--gt)">Đã kết nối (${esc(s.title||'Google Sheet')})</b></p>
+    <p class="muted" style="margin-top:6px;word-break:break-all;font-size:12px">URL: ${esc(s.url)}</p>
+    <div class="acts">
+      <button class="btn r" id="gsunlink">Ngắt liên kết</button>
+      <button class="btn g" id="gsrest">Tải dữ liệu từ Sheet về</button>
+      <button class="btn d" id="gsresync">Đẩy dữ liệu lên Sheet</button>
+    </div>
+  `:`
+    <p class="muted">Dán đường link <b>Web App</b> tạo từ Google Apps Script của file Sheet để tự động đồng bộ dữ liệu.</p>
+    <label for="gsurl">URL Web App (script.google.com/macros/s/.../exec)</label>
+    <input id="gsurl" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="guide-box">
+      <b>Cách lấy link nhanh (1 phút):</b><br>
+      1. Mở file Google Sheet &rarr; chọn <b>Tiện ích mở rộng</b> &rarr; <b>Apps Script</b>.<br>
+      2. Dán đoạn mã cầu nối và bấm <b>Triển khai (Deploy)</b> &rarr; <b>Tùy chọn triển khai mới</b> &rarr; chọn loại <b>Ứng dụng web (Web app)</b>.<br>
+      3. Đặt quyền truy cập là <b>Bất kỳ ai (Anyone)</b>, bấm Triển khai và copy link dán vào ô trên.
+    </div>
+    <div class="acts">
+      <button class="btn" id="mc">Đóng</button>
+      <button class="btn d" id="gslink">Kết nối &amp; Đồng bộ</button>
+    </div>
   `));
 }
 
@@ -752,11 +744,10 @@ $('#gsbtn').onclick=openSheetModal;
 MB.onclick=async e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.id==='mc') closeM();
-  else if(b.id==='gslink') linkSheet($('#gsurl').value);
-  else if(b.id==='gsunlink'){ SHEET=null; DIRTY.clear(); persistSheet(); closeM(); drawGs(); toast('Đã ngắt liên kết Google Sheet'); }
-  else if(b.id==='gsresync'){ closeM(); await syncAllNow(); }
-  else if(b.id==='gsover'){ SHEET.ready=true; closeM(); drawGs(); await syncAllNow(); }
-  else if(b.id==='gsrest'){ closeM(); await restoreFromSheet(); }
+  else if(b.id==='gslink') connectSheetUrl($('#gsurl').value);
+  else if(b.id==='gsunlink'){ SHEET=null; persistSheet(); closeM(); drawGs(); toast('Đã ngắt liên kết Google Sheet'); }
+  else if(b.id==='gsresync'){ closeM(); await pushToSheet(true); }
+  else if(b.id==='gsrest'){ closeM(); await pullFromSheet(); }
 };
 
 /* Khởi tạo giao diện */
