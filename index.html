@@ -41,15 +41,20 @@ button{cursor:pointer;border:0;background:none;transition:all .15s ease}
 [hidden]{display:none!important}
 
 /* Header & Navigation */
-header.nav{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:16px 32px;flex-wrap:wrap}
+header.nav{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:16px 32px;flex-wrap:wrap}
 .nav .lg{font-weight:700;font-size:22px;color:var(--gt);line-height:1.1;display:flex;align-items:center;gap:10px}
 .nav .lg small{display:block;font-size:10px;font-weight:600;color:var(--mut);letter-spacing:.5px;margin-top:4px}
 .tabs{display:flex;gap:10px;margin:0 auto}
-.tabs button{height:42px;padding:0 22px;border-radius:10px;font-weight:600;font-size:14px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.tabs button{height:42px;padding:0 20px;border-radius:10px;font-weight:600;font-size:14px;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
 .tabs button.on{background:var(--g);color:#fff;border-color:var(--g);box-shadow:0 4px 12px rgba(37,99,235,.3)}
 .who{text-align:right}.who b{display:block;font-size:14px;color:var(--ink)}.who span{font-size:12px;color:var(--mut)}
-.out{height:38px;padding:0 16px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:13px;color:var(--gt);background:var(--soft)}
+.out{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:13px;color:var(--gt);background:var(--soft)}
 .out:hover{border-color:var(--g);background:var(--lime)}
+
+/* Currency Switcher */
+.curr-sw{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.curr-sw button{height:30px;padding:0 12px;border-radius:7px;font-size:12px;font-weight:700;color:var(--mut)}
+.curr-sw button.on{background:var(--g);color:#fff}
 
 /* Title & Layout */
 .title{display:flex;align-items:center;gap:16px;padding:24px 32px 18px;flex-wrap:wrap}
@@ -170,6 +175,10 @@ main{padding:0 32px 24px}
       <button data-v="hist">Lịch sử &amp; Thống kê</button>
       <button data-v="bud">Hạn mức ngân sách</button>
     </nav>
+    <div class="curr-sw" id="curr-sw" title="Chọn đơn vị tiền tệ">
+      <button data-curr="VND" class="on">VNĐ (đ)</button>
+      <button data-curr="JPY">Yên Nhật (¥)</button>
+    </div>
     <div class="who">
       <b>Lê Chung Hiếu</b>
       <span id="clock"></span>
@@ -186,7 +195,7 @@ main{padding:0 32px 24px}
         <p>Chọn nhóm mục đích · Nhập số tiền nhanh · Tự động lưu lịch sử và đồng bộ Google Sheet</p>
       </div>
       <div class="sp"></div>
-      <span class="pill">●&nbsp; Sẵn sàng ghi chép</span>
+      <span class="pill">●&nbsp; Tiền tệ: <b id="pill-curr">VNĐ (đ)</b></span>
     </div>
 
     <main>
@@ -197,14 +206,7 @@ main{padding:0 32px 24px}
           <div class="muted" style="margin-bottom:14px">Chọn 1 trong 4 nhóm cố định</div>
           <div id="cats"></div>
           <div class="lab">MỨC TIỀN CHỌN NHANH</div>
-          <div class="row" id="quick-amt">
-            <button class="chip" data-a="25000">25k</button>
-            <button class="chip" data-a="35000">35k</button>
-            <button class="chip" data-a="50000">50k</button>
-            <button class="chip" data-a="100000">100k</button>
-            <button class="chip" data-a="200000">200k</button>
-            <button class="chip" data-a="500000">500k</button>
-          </div>
+          <div class="row" id="quick-amt"></div>
         </div>
 
         <!-- Cột 2: Chi tiết khoản chi -->
@@ -226,8 +228,8 @@ main{padding:0 32px 24px}
 
           <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px">
             <div class="fg">
-              <label for="inp-amt">Số tiền (VNĐ) *</label>
-              <input id="inp-amt" class="inp" type="number" min="1000" step="1000" placeholder="Ví dụ: 45000">
+              <label for="inp-amt" id="lbl-amt">Số tiền (VNĐ) *</label>
+              <input id="inp-amt" class="inp" type="number" min="1" step="any" placeholder="Ví dụ: 45000">
             </div>
             <div class="fg">
               <label for="inp-date">Ngày giao dịch</label>
@@ -332,7 +334,7 @@ main{padding:0 32px 24px}
         </div>
 
         <div class="card">
-          <h3>Điều chỉnh hạn mức (VNĐ)</h3>
+          <h3 id="bud-inp-title">Điều chỉnh hạn mức (VNĐ)</h3>
           <div class="muted" style="margin-bottom:14px">Nhập số tiền mục tiêu cho từng nhóm</div>
           <div id="bud-inputs"></div>
         </div>
@@ -346,11 +348,57 @@ main{padding:0 32px 24px}
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3600)};
 const todayStr=()=>new Date().toISOString().slice(0,10);
 const fmtDate=d=>d?d.split('-').reverse().join('/'):'';
+
+/* ===== CẤU HÌNH ĐƠN VỊ TIỀN TỆ (VND & JPY) ===== */
+const CURR_CFG = {
+  VND: {
+    code: 'VND',
+    label: 'VNĐ (đ)',
+    unit: 'VNĐ',
+    symbol: 'đ',
+    placeholder: 'Ví dụ: 45000',
+    step: 1000,
+    quick: [
+      {val:25000, lbl:'25k'},
+      {val:35000, lbl:'35k'},
+      {val:50000, lbl:'50k'},
+      {val:100000, lbl:'100k'},
+      {val:200000, lbl:'200k'},
+      {val:500000, lbl:'500k'}
+    ],
+    defaultBudgets: {0:5000000, 1:3000000, 2:3000000, 3:1500000}
+  },
+  JPY: {
+    code: 'JPY',
+    label: 'Yên Nhật (¥)',
+    unit: 'JPY',
+    symbol: '¥',
+    placeholder: 'Ví dụ: 850',
+    step: 100,
+    quick: [
+      {val:300, lbl:'300¥'},
+      {val:500, lbl:'500¥'},
+      {val:1000, lbl:'1,000¥'},
+      {val:2000, lbl:'2,000¥'},
+      {val:5000, lbl:'5,000¥'},
+      {val:10000, lbl:'10,000¥'}
+    ],
+    defaultBudgets: {0:50000, 1:30000, 2:30000, 3:15000}
+  }
+};
+
+let CUR_CODE = localStorage.getItem('pf_currency') || 'VND';
+if(!CURR_CFG[CUR_CODE]) CUR_CODE = 'VND';
+
+const money = (n, code = CUR_CODE) => {
+  const num = Number(n || 0);
+  if(code === 'JPY') return '¥' + num.toLocaleString('ja-JP');
+  return num.toLocaleString('vi-VN') + ' đ';
+};
 
 /* ===== MÃ CẦU NỐI GOOGLE APPS SCRIPT ===== */
 const APPS_SCRIPT_CODE = `function doPost(e) {
@@ -407,30 +455,64 @@ function doGet(e) {
 
 /* ===== 4 NHÓM CHI TIÊU CỐ ĐỊNH ===== */
 const CATS=[
-  {id:0, code:'01', name:'Chi tiêu cần thiết', tag:'Thiết yếu', presets:['Tiền nhà / Điện nước','Xăng xe / Gửi xe','Điện thoại / Internet','Đồ dùng sinh hoạt','Thuốc men / Y tế']},
-  {id:1, code:'02', name:'Ăn uống', tag:'Ẩm thực', presets:['Ăn sáng','Cơm trưa','Ăn tối','Cà phê / Trà sữa','Đi chợ / Siêu thị']},
-  {id:2, code:'03', name:'Tiết kiệm', tag:'Tích lũy', presets:['Gửi tiết kiệm định kỳ','Quỹ dự phòng khẩn cấp','Đầu tư tích lũy','Heo đất cá nhân']},
+  {id:0, code:'01', name:'Chi tiêu cần thiết', tag:'Thiết yếu', presets:['Tiền nhà / Điện nước','Xăng xe / Tàu điện','Điện thoại / Internet','Đồ dùng sinh hoạt','Thuốc men / Y tế']},
+  {id:1, code:'02', name:'Ăn uống', tag:'Ẩm thực', presets:['Ăn sáng','Cơm trưa','Ăn tối','Cà phê / Trà sữa','Đi siêu thị / Combini']},
+  {id:2, code:'03', name:'Tiết kiệm', tag:'Tích lũy', presets:['Gửi tiết kiệm định kỳ','Quỹ dự phòng khẩn cấp','Đầu tư tích lũy','Tiết kiệm mục tiêu']},
   {id:3, code:'04', name:'Lý do khác', tag:'Phát sinh', presets:['Hiếu hỉ / Quà tặng','Giải trí / Xem phim','Mua sắm cá nhân','Chi phí phát sinh']}
 ];
 
 /* ===== TRẠNG THÁI LƯU TRỮ LOCAL ===== */
 let ENTRIES=[];
-let BUDGETS={0:5000000, 1:3000000, 2:3000000, 3:1500000};
+let BUDGETS_BY_CURR={
+  VND: {...CURR_CFG.VND.defaultBudgets},
+  JPY: {...CURR_CFG.JPY.defaultBudgets}
+};
 let DRAFTS=[];
 let curCat=0, curMethod='Chuyển khoản', histFilter='all';
 
 try{
   const savedE=JSON.parse(localStorage.getItem('pf_entries')||'null');
-  if(Array.isArray(savedE)) ENTRIES=savedE;
-  const savedB=JSON.parse(localStorage.getItem('pf_budgets')||'null');
-  if(savedB && typeof savedB==='object') BUDGETS=Object.assign(BUDGETS,savedB);
+  if(Array.isArray(savedE)) ENTRIES=savedE.map(x=>({...x, curr: x.curr || 'VND'}));
+  const savedB=JSON.parse(localStorage.getItem('pf_budgets_v2')||'null');
+  if(savedB && typeof savedB==='object'){
+    if(savedB.VND) BUDGETS_BY_CURR.VND=Object.assign(BUDGETS_BY_CURR.VND, savedB.VND);
+    if(savedB.JPY) BUDGETS_BY_CURR.JPY=Object.assign(BUDGETS_BY_CURR.JPY, savedB.JPY);
+  }
 }catch(e){}
 
 const saveLocal=()=>{
   try{
+    localStorage.setItem('pf_currency', CUR_CODE);
     localStorage.setItem('pf_entries',JSON.stringify(ENTRIES));
-    localStorage.setItem('pf_budgets',JSON.stringify(BUDGETS));
+    localStorage.setItem('pf_budgets_v2',JSON.stringify(BUDGETS_BY_CURR));
   }catch(e){}
+};
+
+/* ===== CHUYỂN ĐỔI TIỀN TỆ ===== */
+function renderCurrencyUI(){
+  const cfg = CURR_CFG[CUR_CODE];
+  $$('#curr-sw button').forEach(b=>b.classList.toggle('on', b.dataset.curr===CUR_CODE));
+  $('#pill-curr').textContent = cfg.label;
+  $('#lbl-amt').textContent = `Số tiền (${cfg.unit}) *`;
+  $('#inp-amt').placeholder = cfg.placeholder;
+  $('#inp-amt').step = cfg.step;
+  $('#quick-amt').innerHTML = cfg.quick.map(q=>`<button class="chip" data-a="${q.val}">${q.lbl}</button>`).join('');
+  drawDrafts();
+  if(!$('#v-hist').hidden) drawHist();
+  if(!$('#v-bud').hidden) drawBud();
+}
+
+$('#curr-sw').onclick = e => {
+  const b = e.target.closest('[data-curr]');
+  if(!b || b.dataset.curr === CUR_CODE) return;
+  if(DRAFTS.length > 0){
+    toast('Vui lòng lưu hoặc xóa danh sách chờ trước khi đổi đơn vị tiền tệ');
+    return;
+  }
+  CUR_CODE = b.dataset.curr;
+  saveLocal();
+  renderCurrencyUI();
+  toast('Đã chuyển sang đơn vị tiền tệ: ' + CURR_CFG[CUR_CODE].label);
 };
 
 /* ===== ĐỒNG HỒ & ĐIỀU HƯỚNG TAB ===== */
@@ -488,7 +570,10 @@ function readForm(){
   const note=$('#inp-note').value.trim();
   if(!name){ $('#inp-name').focus(); toast('Vui lòng nhập nội dung khoản chi'); return null; }
   if(!(amt>0)){ $('#inp-amt').focus(); toast('Vui lòng nhập số tiền hợp lệ lớn hơn 0'); return null; }
-  return {id:'tx_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), date, cat:curCat, name, amt, method:curMethod, note};
+  return {
+    id:'tx_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    date, cat:curCat, name, amt, curr:CUR_CODE, method:curMethod, note
+  };
 }
 
 function clearForm(){
@@ -500,7 +585,7 @@ function clearForm(){
 function drawDrafts(){
   $('#draft-count').textContent=DRAFTS.length+' khoản';
   const tot=DRAFTS.reduce((s,x)=>s+x.amt,0);
-  $('#draft-tot').textContent=money(tot);
+  $('#draft-tot').textContent=money(tot, CUR_CODE);
   $('#draft-list').innerHTML=DRAFTS.length ? DRAFTS.map((x,idx)=>`
     <div class="item">
       <div>
@@ -508,7 +593,7 @@ function drawDrafts(){
         <div><small>${CATS[x.cat].name} · ${fmtDate(x.date)} · ${x.method}${x.note?' · '+esc(x.note):''}</small></div>
       </div>
       <div style="text-align:right">
-        <div class="pr">${money(x.amt)}</div>
+        <div class="pr">${money(x.amt, x.curr)}</div>
         <button data-del-draft="${idx}" style="color:var(--pinkT);font-size:12px;margin-top:4px">Xóa</button>
       </div>
     </div>
@@ -546,25 +631,27 @@ $('#btn-commit').onclick=()=>{
   DRAFTS=[];
   saveLocal(); drawDrafts();
   triggerSync();
-  toast(`Đã lưu ${toSave.length} khoản (${money(toSave.reduce((s,x)=>s+x.amt,0))})`);
+  toast(`Đã lưu ${toSave.length} khoản (${money(toSave.reduce((s,x)=>s+x.amt,0), CUR_CODE)})`);
 };
 
 /* ===== TAB 2: LỊCH SỬ & THỐNG KÊ ===== */
 function drawHist(){
   const sums=[0,0,0,0];
-  ENTRIES.forEach(x=>{ if(sums[x.cat]!==undefined) sums[x.cat]+=x.amt; });
+  const curEntries = ENTRIES.filter(x => (x.curr || 'VND') === CUR_CODE);
+  curEntries.forEach(x=>{ if(sums[x.cat]!==undefined) sums[x.cat]+=x.amt; });
   const totalOut=sums[0]+sums[1]+sums[3];
+  const bud = BUDGETS_BY_CURR[CUR_CODE];
 
   $('#stat-cards').innerHTML=`
-    <div class="stat dk"><span>TỔNG ĐÃ CHI (KHÔNG GỒM TIẾT KIỆM)</span><b>${money(totalOut)}</b><small>${ENTRIES.filter(x=>x.cat!==2).length} giao dịch chi tiêu</small></div>
-    <div class="stat"><span>CHI TIÊU CẦN THIẾT</span><b style="color:var(--gt)">${money(sums[0])}</b><small>Mục tiêu: ${money(BUDGETS[0])}</small></div>
-    <div class="stat"><span>ĂN UỐNG</span><b style="color:var(--amberT)">${money(sums[1])}</b><small>Mục tiêu: ${money(BUDGETS[1])}</small></div>
+    <div class="stat dk"><span>TỔNG ĐÃ CHI (${CUR_CODE} · KHÔNG GỒM TIẾT KIỆM)</span><b>${money(totalOut)}</b><small>${curEntries.filter(x=>x.cat!==2).length} giao dịch chi tiêu</small></div>
+    <div class="stat"><span>CHI TIÊU CẦN THIẾT</span><b style="color:var(--gt)">${money(sums[0])}</b><small>Mục tiêu: ${money(bud[0])}</small></div>
+    <div class="stat"><span>ĂN UỐNG</span><b style="color:var(--amberT)">${money(sums[1])}</b><small>Mục tiêu: ${money(bud[1])}</small></div>
     <div class="stat"><span>TIẾT KIỆM &amp; LÝ DO KHÁC</span><b style="color:var(--emeraldT)">${money(sums[2])}</b><small>Lý do khác: ${money(sums[3])}</small></div>
   `;
 
   $$('#hist-filters .f').forEach(b=>b.classList.toggle('on',b.dataset.f===histFilter));
   const q=$('#hist-search').value.trim().toLowerCase();
-  const filtered=ENTRIES.filter(x=>{
+  const filtered=curEntries.filter(x=>{
     if(histFilter!=='all' && String(x.cat)!==histFilter) return false;
     if(q && !(x.name+' '+x.note+' '+fmtDate(x.date)+' '+x.method).toLowerCase().includes(q)) return false;
     return true;
@@ -578,12 +665,12 @@ function drawHist(){
         <b style="color:#fff">${esc(x.name)}</b>
         <div class="muted" style="font-size:12px">${esc(x.method)}${x.note?' · '+esc(x.note):''}</div>
       </div>
-      <b style="color:${x.cat===2?'var(--emeraldT)':'var(--gt)'}">${money(x.amt)}</b>
+      <b style="color:${x.cat===2?'var(--emeraldT)':'var(--gt)'}">${money(x.amt, x.curr)}</b>
       <div style="text-align:right">
         <button data-del-tx="${x.id}" style="color:var(--pinkT);font-size:12px;font-weight:600">Xóa</button>
       </div>
     </div>
-  `).join('') : '<div class="empty">Không tìm thấy giao dịch nào phù hợp</div>';
+  `).join('') : `<div class="empty">Chưa có giao dịch nào bằng đơn vị ${CURR_CFG[CUR_CODE].label}</div>`;
 }
 
 $('#hist-filters').onclick=e=>{
@@ -601,9 +688,9 @@ $('#hist-rows').onclick=e=>{
 $('#btn-export-csv').onclick=()=>{
   if(!ENTRIES.length) return toast('Chưa có dữ liệu để xuất file');
   const bom='\uFEFF';
-  const lines=[['Ngày','Nhóm phân loại','Nội dung','Số tiền (VNĐ)','Phương thức','Ghi chú'].join(',')];
+  const lines=[['Ngày','Nhóm phân loại','Nội dung','Số tiền','Đơn vị','Phương thức','Ghi chú'].join(',')];
   ENTRIES.forEach(x=>{
-    lines.push([fmtDate(x.date), `"${CATS[x.cat].name}"`, `"${x.name.replace(/"/g,'""')}"`, x.amt, `"${x.method}"`, `"${(x.note||'').replace(/"/g,'""')}"`].join(','));
+    lines.push([fmtDate(x.date), `"${CATS[x.cat].name}"`, `"${x.name.replace(/"/g,'""')}"`, x.amt, x.curr||'VND', `"${x.method}"`, `"${(x.note||'').replace(/"/g,'""')}"`].join(','));
   });
   const blob=new Blob([bom+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');
@@ -616,11 +703,15 @@ $('#btn-export-csv').onclick=()=>{
 /* ===== TAB 3: HẠN MỨC NGÂN SÁCH ===== */
 function drawBud(){
   const sums=[0,0,0,0];
-  ENTRIES.forEach(x=>{ if(sums[x.cat]!==undefined) sums[x.cat]+=x.amt; });
+  ENTRIES.filter(x=>(x.curr||'VND')===CUR_CODE).forEach(x=>{ if(sums[x.cat]!==undefined) sums[x.cat]+=x.amt; });
+  const bud = BUDGETS_BY_CURR[CUR_CODE];
+  const cfg = CURR_CFG[CUR_CODE];
+
+  $('#bud-inp-title').textContent = `Điều chỉnh hạn mức (${cfg.unit})`;
 
   const colors=['#3b82f6','#f59e0b','#10b981','#a855f7'];
   $('#bud-progress').innerHTML=CATS.map(c=>{
-    const cur=sums[c.id], max=BUDGETS[c.id]||1;
+    const cur=sums[c.id], max=bud[c.id]||1;
     const pct=Math.min(100,Math.round(cur/max*100));
     const over=cur>max && c.id!==2;
     return `
@@ -639,7 +730,7 @@ function drawBud(){
   $('#bud-inputs').innerHTML=CATS.map(c=>`
     <div class="fg">
       <label for="b-inp-${c.id}">${c.name} (${c.id===2?'Mục tiêu tối thiểu':'Giới hạn tối đa'})</label>
-      <input id="b-inp-${c.id}" class="inp" type="number" min="0" step="100000" value="${BUDGETS[c.id]}">
+      <input id="b-inp-${c.id}" class="inp" type="number" min="0" step="${cfg.step*10}" value="${bud[c.id]}">
     </div>
   `).join('');
 }
@@ -647,10 +738,10 @@ function drawBud(){
 $('#btn-save-bud').onclick=()=>{
   CATS.forEach(c=>{
     const v=Number($('#b-inp-'+c.id).value);
-    if(v>=0) BUDGETS[c.id]=v;
+    if(v>=0) BUDGETS_BY_CURR[CUR_CODE][c.id]=v;
   });
   saveLocal(); drawBud(); triggerSync();
-  toast('Đã lưu cấu hình hạn mức ngân sách');
+  toast('Đã lưu cấu hình hạn mức ngân sách ('+CUR_CODE+')');
 };
 
 /* ===== KẾT NỐI GOOGLE SHEET QUA APPS SCRIPT WEB APP ===== */
@@ -674,17 +765,24 @@ function drawGs(){
 }
 
 function buildSyncPayload(){
-  const headChiTieu=['Mã GD','Ngày','Nhóm phân loại','Nội dung','Số tiền (VNĐ)','Nguồn tiền','Ghi chú'];
-  const rowsChiTieu=ENTRIES.map(x=>[x.id, fmtDate(x.date), CATS[x.cat].name, x.name, x.amt, x.method, x.note||'']);
+  const headChiTieu=['Mã GD','Ngày','Nhóm phân loại','Nội dung','Số tiền','Đơn vị tiền tệ','Nguồn tiền','Ghi chú'];
+  const rowsChiTieu=ENTRIES.map(x=>[x.id, fmtDate(x.date), CATS[x.cat].name, x.name, x.amt, x.curr||'VND', x.method, x.note||'']);
 
-  const sums=[0,0,0,0]; ENTRIES.forEach(x=>sums[x.cat]+=x.amt);
-  const headTongHop=['Nhóm phân loại','Đã thực hiện (VNĐ)','Hạn mức mục tiêu (VNĐ)','Chênh lệch (VNĐ)'];
-  const rowsTongHop=CATS.map(c=>[c.name, sums[c.id], BUDGETS[c.id], BUDGETS[c.id]-sums[c.id]]);
+  const headTongHop=['Đơn vị','Nhóm phân loại','Đã thực hiện','Hạn mức mục tiêu','Chênh lệch'];
+  const rowsTongHop=[];
+  ['VND','JPY'].forEach(code=>{
+    const sums=[0,0,0,0];
+    ENTRIES.filter(x=>(x.curr||'VND')===code).forEach(x=>sums[x.cat]+=x.amt);
+    const bud=BUDGETS_BY_CURR[code];
+    CATS.forEach(c=>{
+      rowsTongHop.push([code, c.name, sums[c.id], bud[c.id], bud[c.id]-sums[c.id]]);
+    });
+  });
 
   return {
     chiTieu: [headChiTieu, ...rowsChiTieu],
     tongHop: [headTongHop, ...rowsTongHop],
-    rawJson: JSON.stringify({v:1, ENTRIES, BUDGETS})
+    rawJson: JSON.stringify({v:2, ENTRIES, BUDGETS_BY_CURR})
   };
 }
 
@@ -732,8 +830,9 @@ async function pullFromSheet(){
       if(data.title){ SHEET.title=data.title; persistSheet(); }
       if(data.rawJson){
         const obj=JSON.parse(data.rawJson);
-        if(Array.isArray(obj.ENTRIES)) ENTRIES=obj.ENTRIES;
-        if(obj.BUDGETS) BUDGETS=obj.BUDGETS;
+        if(Array.isArray(obj.ENTRIES)) ENTRIES=obj.ENTRIES.map(x=>({...x, curr:x.curr||'VND'}));
+        if(obj.BUDGETS_BY_CURR) BUDGETS_BY_CURR=obj.BUDGETS_BY_CURR;
+        else if(obj.BUDGETS) BUDGETS_BY_CURR.VND=obj.BUDGETS;
         saveLocal(); drawHist(); drawBud();
         drawGs();
         toast('Đã khôi phục dữ liệu từ "'+(SHEET.title||'Google Sheet')+'"');
@@ -830,7 +929,7 @@ MB.onclick=async e=>{
 };
 
 /* Khởi tạo giao diện */
-drawCats(); drawDrafts(); drawGs();
+drawCats(); renderCurrencyUI(); drawGs();
 </script>
 </body>
 </html>
