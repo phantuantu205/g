@@ -179,14 +179,18 @@ main{padding:0 32px 24px}
 .code-area{width:100%;height:145px;background:transparent;border:0;padding:10px 12px;color:#cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11.5px;line-height:1.45;resize:vertical;outline:0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 22px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:30;max-width:90vw;text-align:center}
 
-/* Cảnh báo vượt mức chi tiêu chính giữa màn hình */
+/* Cảnh báo / Lời khen chính giữa màn hình */
 #over-alert{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;animation:fadeIn .2s ease}
-.oa-box{background:linear-gradient(145deg,#2a0808,#111827);border:2px solid #ef4444;border-radius:22px;padding:34px 32px;width:min(440px,100%);text-align:center;box-shadow:0 24px 60px rgba(239,68,68,.35);animation:popIn .25s cubic-bezier(.17,.89,.32,1.25)}
+.oa-box{background:linear-gradient(145deg,#2a0808,#111827);border:2px solid #ef4444;border-radius:22px;padding:34px 32px;width:min(480px,100%);text-align:center;box-shadow:0 24px 60px rgba(239,68,68,.35);animation:popIn .25s cubic-bezier(.17,.89,.32,1.25)}
+.oa-box.praise{background:linear-gradient(145deg,#042f2e,#111827);border-color:#10b981;box-shadow:0 24px 60px rgba(16,185,129,.35)}
 .oa-icon{font-size:52px;line-height:1;margin-bottom:12px}
-.oa-title{font-size:32px;font-weight:800;color:#fca5a5;margin:0 0 10px;letter-spacing:-.5px;text-transform:uppercase}
-.oa-desc{font-size:14px;color:#cbd5e1;margin:0 0 24px;line-height:1.5}
+.oa-title{font-size:28px;font-weight:800;color:#fca5a5;margin:0 0 12px;letter-spacing:-.4px;text-transform:uppercase;line-height:1.25}
+.oa-box.praise .oa-title{color:#6ee7b7}
+.oa-desc{font-size:14px;color:#cbd5e1;margin:0 0 24px;line-height:1.6}
 .oa-btn{width:100%;height:48px;border-radius:12px;background:#ef4444;color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(239,68,68,.4)}
 .oa-btn:hover{background:#dc2626}
+.oa-box.praise .oa-btn{background:#10b981;box-shadow:0 6px 18px rgba(16,185,129,.4)}
+.oa-box.praise .oa-btn:hover{background:#059669}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 
@@ -417,7 +421,7 @@ main{padding:0 32px 24px}
               <option value="date">Chọn ngày cụ thể</option>
               <option value="week">Chọn tuần cụ thể</option>
               <option value="month">Chọn tháng cụ thể</option>
-              <option value="year">Chọn năm (2026 - 2030)</option>
+              <option value="year">Chọn năm (2026 - 2031)</option>
               <option value="custom">Tự nhập lịch biểu...</option>
             </select>
           </div>
@@ -467,13 +471,13 @@ main{padding:0 32px 24px}
   </div>
 </section>
 
-<!-- CẢNH BÁO VƯỢT MỨC CHI TIÊU CHÍNH GIỮA MÀN HÌNH -->
+<!-- CẢNH BÁO / LỜI KHEN CHÍNH GIỮA MÀN HÌNH -->
 <div id="over-alert" hidden>
-  <div class="oa-box" role="alertdialog" aria-modal="true">
-    <div class="oa-icon">🚨</div>
-    <h2 class="oa-title">xài ít thôi tml</h2>
+  <div class="oa-box" id="oa-box" role="alertdialog" aria-modal="true">
+    <div class="oa-icon" id="oa-icon">🚨</div>
+    <h2 class="oa-title" id="oa-title">xài ít thôi tml</h2>
     <p class="oa-desc" id="oa-desc"></p>
-    <button class="oa-btn" id="oa-close">Đã hiểu, sẽ bóp mồm bóp miệng</button>
+    <button class="oa-btn" id="oa-close">Đã hiểu</button>
   </div>
 </div>
 
@@ -604,7 +608,7 @@ const CATS=[
 
 /* ===== TRẠNG THÁI LƯU TRỮ LOCAL ===== */
 let ENTRIES=[];
-let PLANS=[]; // {id, scope:'week'|'month'|'year', title, schedule, prio:'normal'|'high', done:boolean}
+let PLANS=[];
 let BUDGETS_BY_CURR={
   VND: {...CURR_CFG.VND.defaultBudgets},
   JPY: {...CURR_CFG.JPY.defaultBudgets}
@@ -633,19 +637,45 @@ const saveLocal=()=>{
   }catch(e){}
 };
 
-/* ===== KIỂM TRA VƯỢT HẠN MỨC CHI TIÊU ===== */
+/* ===== KIỂM TRA HẠN MỨC TỪNG NHÓM & HIỂN THỊ CẢNH BÁO / LỜI KHEN ===== */
+const CAT_ALERTS = {
+  0: { msg: 'xài ít thôi tml', icon: '🚨', isPraise: false, btn: 'Đã hiểu, sẽ bóp mồm bóp miệng' },
+  1: { msg: 'ăn như heo tiết kiệm đi', icon: '🐷', isPraise: false, btn: 'Ok, mai nhịn ăn sáng' },
+  2: { msg: 'cố gắng lên em sắp mua được maybach rồi', icon: '🚘', isPraise: true, btn: 'Chốt đơn Maybach!' },
+  3: { msg: 'mua quá giới hạn rồi tml', icon: '💸', isPraise: false, btn: 'Xin lỗi ví tiền, lần sau chừa' }
+};
+
 function checkOverBudget(touchedCats){
   const sums=[0,0,0,0];
   ENTRIES.filter(x=>(x.curr||'VND')===CUR_CODE).forEach(x=>{ if(sums[x.cat]!==undefined) sums[x.cat]+=x.amt; });
   const bud = BUDGETS_BY_CURR[CUR_CODE];
-  const exceeded = [];
-  [0, 1, 3].forEach(cId => {
-    if((!touchedCats || touchedCats.has(cId)) && bud[cId] > 0 && sums[cId] > bud[cId]){
-      exceeded.push(`<b>${CATS[cId].name}</b>: đã chi ${money(sums[cId])} / hạn mức ${money(bud[cId])}`);
+  const triggered = [];
+
+  [0, 1, 3, 2].forEach(cId => {
+    if(touchedCats && !touchedCats.has(cId)) return;
+    if(!(bud[cId] > 0)) return;
+    // Nhóm 2 (Tiết kiệm): đạt hoặc vượt mục tiêu (>=) sẽ hiện lời khen; các nhóm chi tiêu: vượt quá (>) sẽ cảnh báo
+    const hit = (cId === 2) ? (sums[cId] >= bud[cId]) : (sums[cId] > bud[cId]);
+    if(hit){
+      triggered.push({
+        cId,
+        cfg: CAT_ALERTS[cId],
+        detail: `<b>${CATS[cId].name}</b>: ${money(sums[cId])} / ${cId===2?'mục tiêu':'hạn mức'} ${money(bud[cId])}`
+      });
     }
   });
-  if(exceeded.length){
-    $('#oa-desc').innerHTML = exceeded.join('<br>');
+
+  if(triggered.length){
+    const box = $('#oa-box');
+    // Ưu tiên hiển thị cảnh báo đỏ nếu có nhóm chi tiêu bị vượt cùng lúc; nếu chỉ có tiết kiệm thì hiện giao diện khen ngợi màu xanh
+    const hasWarn = triggered.some(t => !t.cfg.isPraise);
+    const primary = hasWarn ? triggered.find(t => !t.cfg.isPraise) : triggered[0];
+
+    box.classList.toggle('praise', !hasWarn);
+    $('#oa-icon').textContent = primary.cfg.icon;
+    $('#oa-title').innerHTML = triggered.map(t => esc(t.cfg.msg)).join('<br><span style="font-size:16px;opacity:.7">•</span><br>');
+    $('#oa-desc').innerHTML = triggered.map(t => t.detail).join('<br>');
+    $('#oa-close').textContent = primary.cfg.btn;
     $('#over-alert').hidden = false;
   }
 }
@@ -921,7 +951,6 @@ function renderScheduleInput(){
   if(type === 'date'){
     wrap.innerHTML = `<input id="p-sched-val" class="inp" type="date" value="${today}">`;
   }else if(type === 'week'){
-    // Tính tuần ISO hiện tại
     const d = new Date();
     const dayNum = d.getUTCDay() || 7;
     d.setUTCDate(d.getUTCDate() + 4 - dayNum);
@@ -1001,7 +1030,6 @@ function drawPlans(){
 
   ['week','month','year'].forEach(sc => {
     const items = PLANS.filter(x => x.scope === sc);
-    // Sắp xếp việc chưa xong lên trên, việc ưu tiên cao lên đầu
     items.sort((a,b) => (a.done - b.done) || ((b.prio==='high') - (a.prio==='high')));
     $('#cnt-' + sc).textContent = `${items.filter(x=>x.done).length}/${items.length} xong`;
     const box = $('#list-' + sc);
